@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f766e">
+    <meta name="description" content="Surah Al-Mulk recitation with multiple qaris, speed control, and timer modes">
+    <title>Surah Al-Mulk Recitation</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Slate & Teal palette */
+            --primary-teal: #0f766e;
+            --primary-teal-light: #14b8a6;
+            --accent-orange: #f97316;
+            --accent-orange-hover: #ea580c;
+            --bg-dark: #020617;
+            --bg-light: #f8fafc;
+            --text-dark: #0f172a;
+            --text-light: #f1f5f9;
+            --muted-dark: #64748b;
+            --muted-light: #cbd5e1;
+            --border-dark: #1e293b;
+            --border-light: #e2e8f0;
+            
+            /* Theme preference */
+            --bg: var(--bg-dark);
+            --text: var(--text-light);
+            --border: var(--border-dark);
+            --muted: var(--muted-dark);
+            --card-bg: #1a1f36;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg: var(--bg-light);
+                --text: var(--text-dark);
+                --border: var(--border-light);
+                --muted: var(--muted-light);
+                --card-bg: #f1f5f9;
+            }
+        }
+
+        html[data-theme="light"] {
+            --bg: var(--bg-light);
+            --text: var(--text-dark);
+            --border: var(--border-light);
+            --muted: var(--muted-light);
+            --card-bg: #f1f5f9;
+        }
+
+        html[data-theme="dark"] {
+            --bg: var(--bg-dark);
+            --text: var(--text-light);
+            --border: var(--border-dark);
+            --muted: var(--muted-dark);
+            --card-bg: #1a1f36;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', sans-serif;
+            background: linear-gradient(135deg, var(--bg) 0%, var(--bg) 100%);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+            background: rgba(var(--bg), 0.95);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        button {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        button:hover {
+            border-color: var(--primary-teal);
+            color: var(--primary-teal);
+            background: rgba(15, 118, 110, 0.1);
+        }
+
+        .theme-toggle {
+            width: 2.5rem;
+            height: 1.5rem;
+            border: 1px solid var(--border);
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            padding: 0.25rem;
+            background: var(--card-bg);
+        }
+
+        .theme-toggle-btn {
+            width: 1rem;
+            height: 1rem;
+            border-radius: 50%;
+            background: var(--primary-teal);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle-btn.dark {
+            transform: translateX(1rem);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Content Section */
+        .content-section {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .surah-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .surah-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary-teal);
+            margin-bottom: 0.5rem;
+        }
+
+        .surah-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .surah-name-ar {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-teal);
+            margin-bottom: 0.5rem;
+        }
+
+        .surah-info {
+            font-size: 0.875rem;
+            color: var(--muted);
+            font-style: italic;
+        }
+
+        /* Verse Display */
+        .verse-display {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: rgba(15, 118, 110, 0.05);
+            border-left: 3px solid var(--primary-teal);
+            border-radius: 0.5rem;
+            min-height: 120px;
+        }
+
+        .verse-number {
+            color: var(--accent-orange);
+            font-weight: 600;
+            font-size: 0.875rem;
+            margin-bottom: 0.75rem;
+            display: block;
+        }
+
+        .verse-text-ar {
+            font-size: 1.5rem;
+            line-height: 2;
+            text-align: right;
+            margin-bottom: 1.5rem;
+            color: var(--text);
+            font-weight: 500;
+            direction: rtl;
+        }
+
+        .verse-translation {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: var(--muted);
+            font-style: italic;
+            text-align: left;
+            direction: ltr;
+        }
+
+        /* Controls Section */
+        .controls-section {
+            margin-bottom: 2rem;
+        }
+
+        .control-group {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: rgba(15, 118, 110, 0.03);
+            border-radius: 0.75rem;
+        }
+
+        .control-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.75rem;
+        }
+
+        /* Qari Selector */
+        .qari-selector {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .qari-option {
+            flex: 1;
+            min-width: 120px;
+            padding: 0.75rem;
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 0.5rem;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+
+        .qari-option:hover {
+            border-color: var(--primary-teal);
+            background: rgba(15, 118, 110, 0.1);
+        }
+
+        .qari-option.active {
+            border-color: var(--primary-teal);
+            background: var(--primary-teal);
+            color: white;
+        }
+
+        /* Speed Control */
+        .speed-control {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .speed-btn {
+            padding: 0.5rem 1rem;
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            color: var(--text);
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            flex: 1;
+            min-width: 60px;
+        }
+
+        .speed-btn:hover {
+            border-color: var(--primary-teal);
+            background: rgba(15, 118, 110, 0.1);
+        }
+
+        .speed-btn.active {
+            background: var(--primary-teal);
+            border-color: var(--primary-teal);
+            color: white;
+        }
+
+        /* Mode Selection */
+        .mode-selection {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 600px) {
+            .mode-selection {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .mode-card {
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: var(--card-bg);
+        }
+
+        .mode-card:hover {
+            border-color: var(--primary-teal);
+            background: rgba(15, 118, 110, 0.05);
+        }
+
+        .mode-card.active {
+            border-color: var(--primary-teal);
+            background: rgba(15, 118, 110, 0.1);
+        }
+
+        .mode-radio {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 0.75rem;
+            vertical-align: middle;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mode-card.active .mode-radio {
+            border-color: var(--primary-teal);
+            box-shadow: inset 0 0 0 4px var(--primary-teal);
+        }
+
+        .mode-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .mode-config {
+            margin-top: 0.75rem;
+            font-size: 0.875rem;
+            color: var(--muted);
+        }
+
+        /* Input Styling */
+        input[type="number"],
+        input[type="time"] {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+
+        input[type="number"]:focus,
+        input[type="time"]:focus {
+            outline: none;
+            border-color: var(--primary-teal);
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
+        }
+
+        /* Playback Controls */
+        .playback-controls {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .primary-btn {
+            flex: 1;
+            padding: 0.875rem;
+            background: var(--primary-teal);
+            color: white;
+            border: none;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .primary-btn:hover {
+            background: var(--primary-teal-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
+        }
+
+        .primary-btn:active {
+            transform: translateY(0);
+        }
+
+        .primary-btn.loading {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .secondary-btn {
+            padding: 0.875rem 1.5rem;
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            color: var(--text);
+            border-radius: 0.75rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .secondary-btn:hover {
+            border-color: var(--accent-orange);
+            color: var(--accent-orange);
+        }
+
+        /* Status Display */
+        .status-display {
+            padding: 1rem;
+            background: rgba(15, 118, 110, 0.05);
+            border-radius: 0.75rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .status-text {
+            font-size: 0.875rem;
+            color: var(--muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .status-value {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary-teal);
+        }
+
+        /* Timer Display */
+        .timer-countdown {
+            font-size: 1.5rem;
+            color: var(--accent-orange);
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Loading & Error */
+        .loading {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid var(--muted);
+            border-top-color: var(--primary-teal);
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            padding: 1rem;
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 3px solid #ef4444;
+            border-radius: 0.5rem;
+            color: #fca5a5;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+        }
+
+        .success-message {
+            padding: 1rem;
+            background: rgba(16, 185, 129, 0.1);
+            border-left: 3px solid #10b981;
+            border-radius: 0.5rem;
+            color: #6ee7b7;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-teal);
+            transition: width 0.1s linear;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--muted);
+            font-size: 0.875rem;
+            border-top: 1px solid var(--border);
+            margin-top: 3rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                margin: 1rem auto;
+            }
+
+            .content-section {
+                padding: 1.5rem;
+            }
+
+            .qari-selector {
+                flex-direction: column;
+            }
+
+            .qari-option {
+                min-width: unset;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-title">Surah Al-Mulk</div>
+        <div class="header-controls">
+            <div class="theme-toggle">
+                <button class="theme-toggle-btn" id="themeToggle"></button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Verse Display -->
+        <div class="content-section">
+            <div class="surah-header">
+                <div class="surah-number">30</div>
+                <div class="surah-name-ar">الملك</div>
+                <div class="surah-name">Al-Mulk (The Dominion)</div>
+                <div class="surah-info">Meccan • 30 verses</div>
+            </div>
+
+            <div id="messageContainer"></div>
+
+            <div class="verse-display">
+                <span class="verse-number">Verse <span id="currentVerse">1</span></span>
+                <div class="verse-text-ar" id="verseText">الحمد لله الذي بيده الملك وهو على كل شيء قدير</div>
+                <div class="verse-translation" id="verseTranslation">All praise is due to Allah, to whom belongs the dominion of the heavens and the earth...</div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="content-section">
+            <!-- Qari Selection -->
+            <div class="control-group">
+                <label class="control-label">🎵 Qari (Reciter)</label>
+                <div class="qari-selector" id="qariSelector"></div>
+            </div>
+
+            <!-- Speed Control -->
+            <div class="control-group">
+                <label class="control-label">⚡ Speed</label>
+                <div class="speed-control" id="speedControl">
+                    <button class="speed-btn active" data-speed="0.75">0.75x</button>
+                    <button class="speed-btn" data-speed="1">1.0x</button>
+                    <button class="speed-btn" data-speed="1.25">1.25x</button>
+                    <button class="speed-btn" data-speed="1.5">1.5x</button>
+                </div>
+            </div>
+
+            <!-- Mode Selection -->
+            <div class="control-group">
+                <label class="control-label">⏱️ Mode</label>
+                <div class="mode-selection">
+                    <!-- Repeat Mode -->
+                    <div class="mode-card active" data-mode="repeat">
+                        <span class="mode-radio"></span>
+                        <div class="mode-title">Repeat</div>
+                        <div class="mode-config">
+                            <label style="display: block; margin-top: 0.5rem; color: var(--muted); font-size: 0.75rem;">Times to repeat:</label>
+                            <input type="number" id="repeatCount" value="3" min="1" max="50">
+                        </div>
+                    </div>
+
+                    <!-- Timer Mode -->
+                    <div class="mode-card" data-mode="timer">
+                        <span class="mode-radio"></span>
+                        <div class="mode-title">Sleep Timer</div>
+                        <div class="mode-config">
+                            <label style="display: block; margin-top: 0.5rem; color: var(--muted); font-size: 0.75rem;">Stop at:</label>
+                            <input type="time" id="timerTime" value="22:00">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Display -->
+            <div class="status-display" id="statusDisplay">
+                <span class="status-text">Ready to play</span>
+            </div>
+
+            <!-- Playback Controls -->
+            <div class="playback-controls">
+                <button class="primary-btn" id="playBtn">▶ PLAY</button>
+                <button class="secondary-btn" id="pauseBtn">⏸ PAUSE</button>
+                <button class="secondary-btn" id="stopBtn">⏹ STOP</button>
+            </div>
+        </div>
+
+        <!-- Progress -->
+        <div class="content-section">
+            <label class="control-label">Progress</label>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.875rem; color: var(--muted);">
+                <span id="currentTime">0:00</span>
+                <span id="duration">0:00</span>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>🌙 Recite before sleep for peace and tranquility</p>
+        <p style="margin-top: 0.5rem; color: var(--muted); font-size: 0.75rem;">Using Quran.com API • Made with ❤️</p>
+    </footer>
+
+    <!-- Hidden audio element -->
+    <audio id="audioPlayer"></audio>
+
+    <script>
+        // ===== CONFIG =====
+        const QARIS = [
+            { id: 1, name: "Mishari Alafasy", recitationId: 1 },
+            { id: 2, name: "Muhammad Jibril", recitationId: 3 },
+            { id: 3, name: "Abdul Basit", recitationId: 5 },
+            { id: 4, name: "Saad Al-Ghamdi", recitationId: 7 },
+            { id: 5, name: "Yasser Ad-Dossari", recitationId: 9 }
+        ];
+
+        const SURAH_NUMBER = 30; // Al-Mulk
+        const TOTAL_VERSES = 30;
+        const API_BASE = "https://api.quran.com/api/v4";
+
+        // ===== STATE =====
+        let state = {
+            currentMode: "repeat",
+            repeatCount: 3,
+            timerTime: "22:00",
+            selectedQari: QARIS[0],
+            currentSpeed: 0.75,
+            isPlaying: false,
+            currentVerseIndex: 0,
+            verses: [],
+            repeatCountdown: 0,
+            timerEnd: null,
+            currentAudioUrl: null
+        };
+
+        // ===== DOM ELEMENTS =====
+        const audioPlayer = document.getElementById("audioPlayer");
+        const playBtn = document.getElementById("playBtn");
+        const pauseBtn = document.getElementById("pauseBtn");
+        const stopBtn = document.getElementById("stopBtn");
+        const qariSelector = document.getElementById("qariSelector");
+        const speedControl = document.getElementById("speedControl");
+        const verseText = document.getElementById("verseText");
+        const verseTranslation = document.getElementById("verseTranslation");
+        const currentVerseSpan = document.getElementById("currentVerse");
+        const statusDisplay = document.getElementById("statusDisplay");
+        const repeatCountInput = document.getElementById("repeatCount");
+        const timerTimeInput = document.getElementById("timerTime");
+        const modeCards = document.querySelectorAll(".mode-card");
+        const themeToggle = document.getElementById("themeToggle");
+        const progressFill = document.getElementById("progressFill");
+        const currentTimeSpan = document.getElementById("currentTime");
+        const durationSpan = document.getElementById("duration");
+        const messageContainer = document.getElementById("messageContainer");
+
+        // ===== INITIALIZATION =====
+        async function init() {
+            // Setup theme
+            setupTheme();
+
+            // Fetch verses
+            await fetchVerses();
+
+            // Render UI
+            renderQariSelector();
+            renderSpeedControl();
+            renderModeSelection();
+
+            // Setup event listeners
+            setupEventListeners();
+
+            // Load saved preferences
+            loadPreferences();
+
+            // Update display
+            updateVerseDisplay();
+        }
+
+        function setupTheme() {
+            const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            const savedTheme = localStorage.getItem("theme") || (prefersDark ? "dark" : "light");
+            applyTheme(savedTheme);
+
+            themeToggle.addEventListener("click", () => {
+                const newTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+                applyTheme(newTheme);
+                localStorage.setItem("theme", newTheme);
+            });
+        }
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute("data-theme", theme);
+            themeToggle.classList.toggle("dark", theme === "dark");
+        }
+
+        async function fetchVerses() {
+            try {
+                showMessage("Loading verses...", "info");
+                const response = await fetch(`${API_BASE}/surah/${SURAH_NUMBER}`);
+                const data = await response.json();
+                state.verses = data.data.ayahs;
+                updateVerseDisplay();
+                showMessage("Verses loaded successfully", "success");
+            } catch (error) {
+                console.error("Error fetching verses:", error);
+                showMessage("Error loading verses. Please refresh.", "error");
+            }
+        }
+
+        function renderQariSelector() {
+            qariSelector.innerHTML = QARIS.map(qari => `
+                <button class="qari-option ${qari.id === state.selectedQari.id ? "active" : ""}" 
+                        data-qari-id="${qari.id}">
+                    ${qari.name}
+                </button>
+            `).join("");
+
+            qariSelector.addEventListener("click", (e) => {
+                if (e.target.classList.contains("qari-option")) {
+                    const qariId = parseInt(e.target.dataset.qariId);
+                    state.selectedQari = QARIS.find(q => q.id === qariId);
+                    document.querySelectorAll(".qari-option").forEach(btn => btn.classList.remove("active"));
+                    e.target.classList.add("active");
+                    savePreferences();
+                }
+            });
+        }
+
+        function renderSpeedControl() {
+            speedControl.addEventListener("click", (e) => {
+                if (e.target.classList.contains("speed-btn")) {
+                    const speed = parseFloat(e.target.dataset.speed);
+                    state.currentSpeed = speed;
+                    audioPlayer.playbackRate = speed;
+                    document.querySelectorAll(".speed-btn").forEach(btn => btn.classList.remove("active"));
+                    e.target.classList.add("active");
+                    savePreferences();
+                }
+            });
+        }
+
+        function renderModeSelection() {
+            modeCards.forEach(card => {
+                card.addEventListener("click", () => {
+                    const mode = card.dataset.mode;
+                    state.currentMode = mode;
+                    document.querySelectorAll(".mode-card").forEach(c => c.classList.remove("active"));
+                    card.classList.add("active");
+                    savePreferences();
+                });
+            });
+        }
+
+        function setupEventListeners() {
+            playBtn.addEventListener("click", handlePlay);
+            pauseBtn.addEventListener("click", handlePause);
+            stopBtn.addEventListener("click", handleStop);
+
+            repeatCountInput.addEventListener("change", (e) => {
+                state.repeatCount = parseInt(e.target.value);
+                savePreferences();
+            });
+
+            timerTimeInput.addEventListener("change", (e) => {
+                state.timerTime = e.target.value;
+                savePreferences();
+            });
+
+            audioPlayer.addEventListener("ended", handleAudioEnded);
+            audioPlayer.addEventListener("timeupdate", updateProgress);
+            audioPlayer.addEventListener("error", () => {
+                showMessage("Error playing audio. Try again.", "error");
+                state.isPlaying = false;
+                updateControls();
+            });
+        }
+
+        async function handlePlay() {
+            if (!state.verses.length) {
+                showMessage("Loading verses...", "error");
+                return;
+            }
+
+            state.isPlaying = true;
+            state.currentVerseIndex = 0;
+            state.repeatCountdown = state.currentMode === "repeat" ? state.repeatCount : Infinity;
+
+            if (state.currentMode === "timer") {
+                const [hours, minutes] = state.timerTime.split(":").map(Number);
+                const now = new Date();
+                const timerDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes);
+                if (timerDate <= now) {
+                    timerDate.setDate(timerDate.getDate() + 1);
+                }
+                state.timerEnd = timerDate;
+            }
+
+            playBtn.classList.add("loading");
+            playBtn.disabled = true;
+
+            await playNextVerse();
+            updateControls();
+        }
+
+        async function playNextVerse() {
+            if (!state.isPlaying) return;
+
+            // Check timer
+            if (state.currentMode === "timer" && new Date() >= state.timerEnd) {
+                handleStop();
+                showMessage("Sleep timer reached. Sweet dreams! 🌙", "success");
+                return;
+            }
+
+            // Check repeat count
+            if (state.currentMode === "repeat" && state.repeatCountdown <= 0) {
+                handleStop();
+                showMessage(`Completed! ${state.repeatCount} repetitions finished. ✨`, "success");
+                return;
+            }
+
+            if (state.currentVerseIndex >= TOTAL_VERSES) {
+                state.currentVerseIndex = 0;
+                if (state.currentMode === "repeat") {
+                    state.repeatCountdown--;
+                }
+            }
+
+            const verse = state.verses[state.currentVerseIndex];
+            if (!verse) return;
+
+            await playVerse(verse);
+            state.currentVerseIndex++;
+        }
+
+        async function playVerse(verse) {
+            try {
+                const audioUrl = `${API_BASE}/quran/recitations/${state.selectedQari.recitationId}/${SURAH_NUMBER}/${verse.numberInSurah}/ar.mp3`;
+                
+                audioPlayer.src = audioUrl;
+                audioPlayer.playbackRate = state.currentSpeed;
+                audioPlayer.play();
+
+                currentVerseSpan.textContent = verse.numberInSurah;
+                verseText.textContent = verse.text;
+                verseTranslation.textContent = verse.transliteration || "Loading translation...";
+
+                updateStatusDisplay();
+            } catch (error) {
+                console.error("Error playing verse:", error);
+                showMessage("Error loading audio. Continuing...", "error");
+                await new Promise(r => setTimeout(r, 500));
+                await playNextVerse();
+            }
+        }
+
+        function handleAudioEnded() {
+            if (state.isPlaying) {
+                playNextVerse();
+            }
+        }
+
+        function handlePause() {
+            audioPlayer.pause();
+            state.isPlaying = false;
+            updateControls();
+        }
+
+        function handleStop() {
+            audioPlayer.pause();
+            audioPlayer.currentTime = 0;
+            state.isPlaying = false;
+            state.currentVerseIndex = 0;
+            updateControls();
+            updateStatusDisplay();
+            progressFill.style.width = "0%";
+        }
+
+        function updateVerseDisplay() {
+            if (state.verses.length > 0) {
+                const firstVerse = state.verses[0];
+                verseText.textContent = firstVerse.text;
+                verseTranslation.textContent = firstVerse.transliteration || "In the name of Allah...";
+            }
+        }
+
+        function updateProgress() {
+            const duration = audioPlayer.duration || 0;
+            const current = audioPlayer.currentTime || 0;
+            const percent = (current / duration) * 100;
+            progressFill.style.width = percent + "%";
+            currentTimeSpan.textContent = formatTime(current);
+            durationSpan.textContent = formatTime(duration);
+        }
+
+        function formatTime(seconds) {
+            if (!seconds || isNaN(seconds)) return "0:00";
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, "0")}`;
+        }
+
+        function updateStatusDisplay() {
+            if (!state.isPlaying) {
+                statusDisplay.innerHTML = '<span class="status-text">Ready to play</span>';
+                return;
+            }
+
+            if (state.currentMode === "repeat") {
+                statusDisplay.innerHTML = `
+                    <span class="status-text">Repetition Progress</span>
+                    <span class="status-value">${state.repeatCount - state.repeatCountdown + 1} / ${state.repeatCount}</span>
+                `;
+            } else {
+                const remaining = Math.max(0, Math.floor((state.timerEnd - new Date()) / 1000));
+                const hours = Math.floor(remaining / 3600);
+                const minutes = Math.floor((remaining % 3600) / 60);
+                statusDisplay.innerHTML = `
+                    <span class="status-text">Time until stop</span>
+                    <span class="timer-countdown">${hours}:${minutes.toString().padStart(2, "0")}</span>
+                `;
+            }
+        }
+
+        function updateControls() {
+            playBtn.classList.remove("loading");
+            playBtn.disabled = false;
+            
+            if (state.isPlaying) {
+                playBtn.disabled = true;
+                playBtn.style.opacity = "0.5";
+            } else {
+                playBtn.disabled = false;
+                playBtn.style.opacity = "1";
+            }
+        }
+
+        function showMessage(text, type = "info") {
+            const className = type === "error" ? "error-message" : type === "success" ? "success-message" : "";
+            messageContainer.innerHTML = `<div class="${className}">${text}</div>`;
+            if (type !== "error") {
+                setTimeout(() => messageContainer.innerHTML = "", 3000);
+            }
+        }
+
+        function savePreferences() {
+            localStorage.setItem("mulk-prefs", JSON.stringify({
+                selectedQariId: state.selectedQari.id,
+                currentSpeed: state.currentSpeed,
+                currentMode: state.currentMode,
+                repeatCount: state.repeatCount,
+                timerTime: state.timerTime
+            }));
+        }
+
+        function loadPreferences() {
+            const saved = localStorage.getItem("mulk-prefs");
+            if (saved) {
+                const prefs = JSON.parse(saved);
+                state.selectedQari = QARIS.find(q => q.id === prefs.selectedQariId) || QARIS[0];
+                state.currentSpeed = prefs.currentSpeed || 0.75;
+                state.currentMode = prefs.currentMode || "repeat";
+                state.repeatCount = prefs.repeatCount || 3;
+                state.timerTime = prefs.timerTime || "22:00";
+
+                // Update UI
+                document.querySelectorAll(".qari-option").forEach(btn => btn.classList.remove("active"));
+                document.querySelector(`[data-qari-id="${state.selectedQari.id}"]`)?.classList.add("active");
+
+                document.querySelectorAll(".speed-btn").forEach(btn => btn.classList.remove("active"));
+                document.querySelector(`[data-speed="${state.currentSpeed}"]`)?.classList.add("active");
+
+                document.querySelectorAll(".mode-card").forEach(card => card.classList.remove("active"));
+                document.querySelector(`[data-mode="${state.currentMode}"]`)?.classList.add("active");
+
+                repeatCountInput.value = state.repeatCount;
+                timerTimeInput.value = state.timerTime;
+                audioPlayer.playbackRate = state.currentSpeed;
+            }
+        }
+
+        // ===== PERIODIC STATUS UPDATE FOR TIMER MODE =====
+        setInterval(() => {
+            if (state.isPlaying && state.currentMode === "timer") {
+                updateStatusDisplay();
+            }
+        }, 1000);
+
+        // ===== START =====
+        init();
+    </script>
+</body>
+</html>
